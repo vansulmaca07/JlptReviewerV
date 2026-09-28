@@ -1,13 +1,607 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>jlpt-reviewer</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IMS Weekly Progress Report</title>
+  <style>
+    :root {
+      --navy: #12345b;
+      --navy-deep: #0a2442;
+      --blue: #2574a9;
+      --sky: #dcecf5;
+      --teal: #129186;
+      --mint: #dff3ed;
+      --coral: #ee6b55;
+      --ink: #172534;
+      --muted: #647384;
+      --paper: #f5f8fa;
+      --white: #ffffff;
+      --line: #d4dee6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Yu Gothic", "Meiryo", sans-serif;
+      background:
+        linear-gradient(120deg, rgba(18, 52, 91, .06) 1px, transparent 1px) 0 0 / 28px 28px,
+        var(--paper);
+    }
+
+    .deck {
+      display: grid;
+      gap: 32px;
+      justify-items: center;
+      padding: 32px 24px 96px;
+    }
+
+    .slide {
+      position: relative;
+      width: min(1280px, calc(100vw - 48px));
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: var(--white);
+      box-shadow: 0 18px 55px rgba(24, 50, 72, .16);
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 12px;
+      background: var(--coral);
+    }
+
+    .slide-inner {
+      height: 100%;
+      padding: 5.2% 5.5% 4.3% 6.5%;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: var(--blue);
+      font-size: clamp(12px, 1.1vw, 18px);
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 36px;
+      height: 3px;
+      background: var(--coral);
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 30px;
+      color: var(--navy-deep);
+      font-size: clamp(28px, 3.4vw, 54px);
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin-bottom: 26px;
+      color: var(--navy-deep);
+      font-size: clamp(26px, 3vw, 48px);
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .title-en {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: .38em;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .accent { color: var(--coral); }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 36px;
+      height: calc(100% - 132px);
+    }
+
+    .progress-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-right: 14px;
+    }
+
+    .progress-track {
+      position: relative;
+      display: grid;
+      gap: 13px;
+    }
+
+    .progress-track::before {
+      content: "";
+      position: absolute;
+      top: 26px;
+      bottom: 26px;
+      left: 22px;
+      width: 3px;
+      background: var(--line);
+    }
+
+    .progress-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      align-items: center;
+      min-height: 54px;
+      gap: 13px;
+      padding: 7px 12px 7px 0;
+      color: var(--muted);
+    }
+
+    .progress-item .number {
+      z-index: 1;
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 3px solid var(--line);
+      border-radius: 50%;
+      background: var(--white);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .progress-item strong {
+      display: block;
+      color: inherit;
+      font-size: clamp(13px, 1.25vw, 20px);
+      line-height: 1.3;
+    }
+
+    .progress-item small {
+      font-size: clamp(10px, .9vw, 14px);
+    }
+
+    .progress-item .status {
+      min-width: 70px;
+      font-size: clamp(10px, .85vw, 13px);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .progress-item.done .number {
+      border-color: var(--teal);
+      color: var(--white);
+      background: var(--teal);
+    }
+
+    .progress-item.current {
+      margin-left: -10px;
+      padding: 13px 16px 13px 10px;
+      border-left: 5px solid var(--coral);
+      color: var(--navy-deep);
+      background: #fff0ec;
+      box-shadow: 0 8px 22px rgba(238, 107, 85, .14);
+    }
+
+    .progress-item.current .number {
+      border-color: var(--coral);
+      color: var(--white);
+      background: var(--coral);
+    }
+
+    .progress-item.current .status {
+      color: var(--coral);
+    }
+
+    .focus-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 32px;
+      border-top: 8px solid var(--coral);
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .now-pill {
+      align-self: flex-start;
+      padding: 7px 14px;
+      border: 1px solid rgba(255,255,255,.45);
+      color: var(--white);
+      font-size: clamp(10px, .9vw, 14px);
+      font-weight: 800;
+      letter-spacing: .08em;
+    }
+
+    .focus-panel h3 {
+      margin: 22px 0 16px;
+      font-size: clamp(22px, 2.5vw, 40px);
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .focus-panel p {
+      color: #dbe8f3;
+      font-size: clamp(12px, 1.1vw, 17px);
+      line-height: 1.7;
+    }
+
+    .en-copy {
+      display: block;
+      margin-top: 5px;
+      color: #afc7d9;
+      font-size: .82em;
+      line-height: 1.45;
+    }
+
+    .status-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .status-chip {
+      padding: 12px 8px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.08);
+      text-align: center;
+      font-size: clamp(10px, .9vw, 14px);
+      font-weight: 700;
+    }
+
+    .status-chip span {
+      display: block;
+      margin-bottom: 4px;
+      color: #80d6cd;
+      font-size: clamp(14px, 1.5vw, 22px);
+    }
+
+    .flow-layout {
+      display: grid;
+      grid-template-columns: 1.42fr .58fr;
+      gap: 34px;
+      height: calc(100% - 126px);
+    }
+
+    .flow-canvas {
+      display: grid;
+      grid-template-columns: 1fr 52px 1fr 52px 1fr;
+      align-items: center;
+      padding: 28px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 1px 1px, #ccd9e2 1px, transparent 1.5px) 0 0 / 18px 18px,
+        #f8fbfc;
+    }
+
+    .system-node {
+      position: relative;
+      min-height: 166px;
+      padding: 22px 18px;
+      border-top: 6px solid var(--blue);
+      background: var(--white);
+      box-shadow: 0 8px 22px rgba(18, 52, 91, .1);
+    }
+
+    .system-node.source { border-color: var(--teal); }
+    .system-node.target { border-color: var(--coral); }
+
+    .system-label {
+      margin-bottom: 16px;
+      color: var(--navy-deep);
+      font-size: clamp(16px, 1.6vw, 25px);
+      font-weight: 800;
+    }
+
+    .system-node ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: clamp(10px, .9vw, 14px);
+      line-height: 1.7;
+    }
+
+    .system-node li::before {
+      content: "•";
+      margin-right: 7px;
+      color: var(--blue);
+    }
+
+    .arrow {
+      position: relative;
+      height: 3px;
+      background: var(--blue);
+    }
+
+    .arrow::after {
+      content: "";
+      position: absolute;
+      top: -5px;
+      right: -1px;
+      border-width: 7px 0 7px 11px;
+      border-style: solid;
+      border-color: transparent transparent transparent var(--blue);
+    }
+
+    .arrow-label {
+      position: absolute;
+      bottom: 11px;
+      left: 50%;
+      width: 100px;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: clamp(8px, .75vw, 12px);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .work-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      padding: 28px;
+      background: var(--navy-deep);
+      color: var(--white);
+    }
+
+    .work-panel h3 {
+      margin-bottom: 6px;
+      font-size: clamp(17px, 1.7vw, 26px);
+      letter-spacing: 0;
+    }
+
+    .task {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 12px 0;
+      border-top: 1px solid rgba(255,255,255,.18);
+    }
+
+    .task-index {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border: 1px solid #79cec4;
+      color: #79cec4;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .task strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: clamp(11px, 1vw, 16px);
+    }
+
+    .task small {
+      color: #b9ccdc;
+      font-size: clamp(9px, .78vw, 12px);
+      line-height: 1.45;
+    }
+
+    .slide-no {
+      position: absolute;
+      right: 4%;
+      bottom: 3%;
+      color: #8b98a5;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .controls {
+      position: fixed;
+      z-index: 10;
+      right: 20px;
+      bottom: 18px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .controls button {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 4px;
+      color: var(--white);
+      background: var(--navy-deep);
+      box-shadow: 0 5px 16px rgba(0,0,0,.18);
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .controls button:hover { background: var(--blue); }
+
+    @media (max-width: 800px) {
+      .deck { padding: 12px 8px 70px; gap: 16px; }
+      .slide { width: calc(100vw - 16px); }
+      .slide-inner { padding-left: 7%; }
+      h1, h2 { margin-bottom: 12px; }
+      .overview-grid, .flow-layout { gap: 14px; }
+      .focus-panel, .work-panel, .flow-canvas { padding: 14px; }
+      .progress-track { gap: 3px; }
+      .progress-item { min-height: 34px; grid-template-columns: 32px 1fr auto; gap: 7px; }
+      .progress-item .number { width: 30px; height: 30px; border-width: 2px; font-size: 12px; }
+      .system-node { min-height: 100px; padding: 12px 8px; }
+      .system-node ul { line-height: 1.35; }
+      .task { padding: 4px 0; }
+      .status-chip { padding: 5px; }
+    }
+
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      body { background: white; }
+      .deck { display: block; padding: 0; }
+      .slide {
+        width: 13.333in;
+        height: 7.5in;
+        box-shadow: none;
+        break-after: page;
+      }
+      .controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <section class="slide" aria-label="Weekly progress overview">
+      <div class="slide-inner">
+        <div class="eyebrow">IMS Weekly Progress Report</div>
+        <h1>要望対応の進捗と<span class="accent">現在のフォーカス</span><span class="title-en">Requirement Progress &amp; Current Focus</span></h1>
+
+        <div class="overview-grid">
+          <div class="progress-panel">
+            <div class="progress-track">
+              <div class="progress-item done">
+                <div class="number">1</div>
+                <div><strong>G8Rテスト環境構築</strong><small>G8R Test Environment Setup</small></div>
+                <div class="status">完了 / Done</div>
+              </div>
+              <div class="progress-item done">
+                <div class="number">2</div>
+                <div><strong>最新版インストール仕組み</strong><small>Latest Version Auto-Update</small></div>
+                <div class="status">完了 / Done</div>
+              </div>
+              <div class="progress-item done">
+                <div class="number">3</div>
+                <div><strong>アプリ起動時のクラッシュ改善</strong><small>App Startup Crash Improvement</small></div>
+                <div class="status">完了 / Done</div>
+              </div>
+              <div class="progress-item">
+                <div class="number">4</div>
+                <div><strong>分割ロール入庫対応</strong><small>Split Roll Receiving Support</small></div>
+                <div class="status">対応中 / Ongoing</div>
+              </div>
+              <div class="progress-item current">
+                <div class="number">5</div>
+                <div><strong>保管ロール状態の表示追加</strong><small>Storage Roll Status Display</small></div>
+                <div class="status">現在対応中<br>/ Current</div>
+              </div>
+              <div class="progress-item">
+                <div class="number">6</div>
+                <div><strong>強制出庫機能の追加</strong><small>Forced Stock-Out Feature</small></div>
+                <div class="status">次工程 / Next</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="focus-panel">
+            <div>
+              <div class="now-pill">CURRENT FOCUS ｜ 今週着手 / STARTED THIS WEEK</div>
+              <h3>保管ロールの状態を<br>一目で判別できるようにする<span class="en-copy">Make each storage roll status visible at a glance</span></h3>
+              <p>MSSの仕掛情報を参照し、IMS在庫一覧へ工程状態を追加表示。現場での確認工数を削減します。<span class="en-copy">Display MSS process data in the IMS inventory list to reduce manual checks on site.</span></p>
+            </div>
+            <div class="status-preview" aria-label="Target status labels">
+              <div class="status-chip"><span>07</span>塗工完了<br>Coating Complete</div>
+              <div class="status-chip"><span>11</span>Ni印刷完了<br>Ni Printing Complete</div>
+              <div class="status-chip"><span>20</span>印刷完了<br>Printing Complete</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="slide-no">01 / 02</div>
+    </section>
+
+    <section class="slide" aria-label="Current implementation details">
+      <div class="slide-inner">
+        <div class="eyebrow">Requirement ⑤ ｜ In Progress</div>
+        <h2>MSSの工程情報をIMSの<span class="accent">在庫表示へ連携</span><span class="title-en">Integrating MSS Process Data into the IMS Inventory View</span></h2>
+
+        <div class="flow-layout">
+          <div class="flow-canvas" aria-label="System data flow">
+            <article class="system-node source">
+              <div class="system-label">Android<br>タブレット<small class="en-copy">Tablet</small></div>
+              <ul>
+                <li>Key No</li>
+                <li>Lot No</li>
+                <li>品名 / Item Name</li>
+              </ul>
+            </article>
+
+            <div class="arrow"><span class="arrow-label">Key No + Lot No</span></div>
+
+            <article class="system-node">
+              <div class="system-label">IMS API</div>
+              <ul>
+                <li>検索条件を受信 / Receive keys</li>
+                <li>MSSへ問い合わせ / Query MSS</li>
+                <li>状態項目をDBへ追加 / Add status</li>
+              </ul>
+            </article>
+
+            <div class="arrow"><span class="arrow-label">工程情報を取得<br>Get process data</span></div>
+
+            <article class="system-node target">
+              <div class="system-label">MSS API</div>
+              <ul>
+                <li>工程CDを返却 / Return code</li>
+                <li>07：塗工完了 / Coating</li>
+                <li>11 / 20：印刷完了 / Printing</li>
+              </ul>
+            </article>
+          </div>
+
+          <aside class="work-panel">
+            <h3>現在の対応スコープ<span class="en-copy">Current Implementation Scope</span></h3>
+            <div class="task">
+              <div class="task-index">1</div>
+              <div><strong>MSS API連携</strong><small>MSS API Integration</small></div>
+            </div>
+            <div class="task">
+              <div class="task-index">2</div>
+              <div><strong>状態判定ロジック</strong><small>Status Mapping Logic</small></div>
+            </div>
+            <div class="task">
+              <div class="task-index">3</div>
+              <div><strong>在庫一覧へ表示</strong><small>Display in Inventory List</small></div>
+            </div>
+            <div class="task">
+              <div class="task-index">4</div>
+              <div><strong>動作確認</strong><small>Data and Edge-Case Validation</small></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="slide-no">02 / 02</div>
+    </section>
+  </main>
+
+  <nav class="controls" aria-label="Presentation controls">
+    <button type="button" title="Previous slide" aria-label="Previous slide" onclick="moveSlide(-1)">‹</button>
+    <button type="button" title="Next slide" aria-label="Next slide" onclick="moveSlide(1)">›</button>
+    <button type="button" title="Print or save as PDF" aria-label="Print or save as PDF" onclick="window.print()">⎙</button>
+  </nav>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let currentSlide = 0;
+
+    function moveSlide(direction) {
+      currentSlide = Math.min(Math.max(currentSlide + direction, 0), slides.length - 1);
+      slides[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') moveSlide(1);
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') moveSlide(-1);
+    });
+  </script>
+</body>
 </html>
