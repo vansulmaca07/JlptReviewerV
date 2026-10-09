@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MSTY R寸システム 工数見積 / Effort Estimate</title>
+  <!-- Version 1.0.0 / 2026-10-09: preliminary effort estimate and six-week Gantt -->
+  <style>
+    :root { --ink:#17243a; --muted:#58677a; --blue:#2878b5; --green:#17775b; --amber:#986000; --line:#cbd6df; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#e5ebef; font-family:"Yu Gothic",Meiryo,Aptos,Calibri,sans-serif; letter-spacing:0; }
+    main { max-width:1440px; margin:24px auto; padding:32px 36px; background:#fff; border-top:6px solid var(--blue); }
+    .eyebrow { font-size:12px; color:var(--blue); font-weight:700; margin:0 0 8px; }
+    h1 { font-family:"BIZ UDPGothic","Yu Gothic",sans-serif; font-size:27px; line-height:1.4; margin:0; }
+    h2 { font-size:18px; margin:0 0 10px; }
+    p { margin:0; }
+    .en { display:block; color:var(--muted); font-family:Aptos,Calibri,"Yu Gothic",sans-serif; font-size:12px; line-height:1.4; margin-top:3px; font-weight:400; }
+    .subtitle { font-size:17px; margin-top:5px; }
+    .meta { display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; font-size:12px; color:var(--muted); }
+    .summary { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:24px; margin:24px 0; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .summary-label { font-size:13px; font-weight:700; }
+    .value { display:block; font-size:32px; line-height:1.3; margin:6px 0 4px; color:var(--blue); font-weight:700; }
+    .value.green { color:var(--green); }
+    .summary-note { font-size:12px; line-height:1.5; }
+    .table-scroll { overflow-x:auto; }
+    table { width:100%; min-width:1060px; border-collapse:collapse; table-layout:fixed; font-size:12px; }
+    caption { text-align:left; margin-bottom:10px; font-size:18px; font-weight:700; }
+    col.number { width:4%; } col.task { width:19%; } col.scope { width:28%; } col.hours { width:10%; } col.week { width:6.5%; }
+    th,td { border:1px solid var(--line); padding:10px 9px; vertical-align:middle; line-height:1.5; overflow-wrap:anywhere; }
+    thead th { background:#edf3f8; color:var(--ink); text-align:center; font-weight:700; }
+    tbody th { text-align:left; font-weight:700; }
+    tbody tr:nth-child(even) { background:#f8fafb; }
+    td.number,td.hours { text-align:center; font-variant-numeric:tabular-nums; }
+    td.hours { font-weight:700; white-space:nowrap; }
+    td.timeline { padding:0; position:relative; background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(16.666666% - 1px),var(--line) calc(16.666666% - 1px),var(--line) 16.666666%); }
+    .track { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); align-items:center; min-height:74px; }
+    .bar { grid-column:var(--start) / span var(--span); background:var(--blue); margin:0 5px; min-height:26px; border-radius:3px; }
+    .bar.green { background:var(--green); }
+    .bar.amber { background:var(--amber); }
+    .bar.reserve { background:repeating-linear-gradient(135deg,#eef1f4 0,#eef1f4 5px,#d0d9e1 5px,#d0d9e1 7px); border:1px dashed var(--muted); }
+    tfoot th,tfoot td { background:#e4f4ed; font-size:14px; font-weight:700; }
+    tfoot th { text-align:left; }
+    .total-note { font-size:12px; }
+    .legend { display:flex; gap:18px; flex-wrap:wrap; margin:12px 0 22px; font-size:11px; color:var(--muted); }
+    .legend span { display:flex; align-items:center; gap:6px; }
+    .swatch { width:22px; height:8px; background:var(--blue); }
+    .swatch.green { background:var(--green); } .swatch.amber { background:var(--amber); }
+    .swatch.reserve { background:#d0d9e1; border:1px dashed var(--muted); }
+    .notes { display:grid; grid-template-columns:1fr 1fr; gap:24px; border-top:2px solid var(--line); padding-top:16px; }
+    .notes p { font-size:13px; line-height:1.65; margin-bottom:8px; }
+    .warning { margin-top:16px; padding:12px 16px; border-left:4px solid var(--amber); background:#fff1d5; font-size:13px; line-height:1.6; }
+    footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:20px; padding-top:12px; border-top:1px solid var(--line); font-size:11px; color:var(--muted); }
+    @media(max-width:800px) {
+      main { margin:0; padding:22px 16px; }
+      h1 { font-size:22px; }
+      .summary,.notes { grid-template-columns:1fr; gap:16px; }
+      .summary > div + div { border-top:1px solid var(--line); padding-top:12px; }
+      .value { font-size:28px; }
+    }
+    @media print {
+      @page { size:A3 landscape; margin:12mm; }
+      body { background:#fff; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      main { max-width:none; margin:0; padding:0; border-top-width:4px; }
+      .table-scroll { overflow:visible; }
+      table { min-width:0; }
+      .summary { margin:16px 0; padding:12px 0; }
+      th,td { padding:8px; }
+      tr,.notes,.warning { break-inside:avoid; }
+      .legend { margin-bottom:14px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">MSTY / IMPLEMENTATION EFFORT / PRELIMINARY ESTIMATE</p>
+      <h1>MSTY R寸水準監視システム 導入工数見積</h1>
+      <p class="en subtitle">MSTY R-Dimension Monitoring System — Implementation Effort &amp; Gantt</p>
+      <div class="meta"><span>作成日 / Prepared: 2026-10-09</span><span>対象 / Scope: 新規MSTYサーバーへの導入 / New MSTY server deployment</span></div>
+    </header>
+
+    <section class="summary" aria-label="Estimate summary">
+      <div><p class="summary-label">総工数（予備工数込み）<span class="en">Total effort including contingency</span></p><strong class="value" id="total-estimate">120–150 h</strong><p class="summary-note">主担当者1人の実作業工数<span class="en">Hands-on effort for one primary implementer</span></p></div>
+      <div><p class="summary-label">参考：8時間／日換算<span class="en">Equivalent at 8 working hours per day</span></p><strong class="value">15–18.75 日</strong><p class="summary-note">人日換算。現地調整・待機時間は別<span class="en">Person-days; local coordination and waiting time are separate</span></p></div>
+      <div><p class="summary-label">導入・評価の期間案<span class="en">Proposed rollout and evaluation window</span></p><strong class="value green">6 週間 / weeks</strong><p class="summary-note">W1〜W6：着手日・現地試験枠により調整<span class="en">W1–W6; dates subject to readiness and live-test availability</span></p></div>
+    </section>
+
+    <div class="table-scroll" role="region" aria-label="Work estimate and six-week Gantt" tabindex="0">
+      <table>
+        <caption>作業内訳・週間ガントチャート<span class="en">Work breakdown and proposed weekly Gantt</span></caption>
+        <colgroup><col class="number"><col class="task"><col class="scope"><col class="hours"><col class="week" span="6"></colgroup>
+        <thead><tr><th scope="col">No.</th><th scope="col">作業項目<span class="en">Workstream</span></th><th scope="col">主な作業・確認内容<span class="en">Activities and verification</span></th><th scope="col">工数 / h<span class="en">Min–Max</span></th><th scope="col">W1</th><th scope="col">W2</th><th scope="col">W3</th><th scope="col">W4</th><th scope="col">W5</th><th scope="col">W6</th></tr></thead>
+        <tbody>
+          <tr data-min="8" data-max="10"><td class="number">01</td><th scope="row">現行構成・準備確認<span class="en">Inventory &amp; readiness</span></th><td>稼働プログラム、設定、接続先、必要資料・役割の確認<span class="en">Verify binaries, configuration, targets, documentation and responsibilities</span></td><td class="hours">8–10</td><td class="timeline" colspan="6" aria-label="W1"><div class="track"><div class="bar" style="--start:1;--span:1" title="W1: Inventory and readiness"></div></div></td></tr>
+          <tr data-min="16" data-max="20"><td class="number">02</td><th scope="row">サーバー基盤構築<span class="en">Server foundation</span></th><td>OS状態確認、IIS・SQL Server・FTP、権限、通信、DB構築<span class="en">OS readiness, IIS, SQL Server, FTP, access, connectivity and database setup</span></td><td class="hours">16–20</td><td class="timeline" colspan="6" aria-label="W1–W2"><div class="track"><div class="bar" style="--start:1;--span:2" title="W1–W2: Server foundation"></div></div></td></tr>
+          <tr data-min="20" data-max="24"><td class="number">03</td><th scope="row">測定経路の導入・連携<span class="en">Measurement pipeline</span></th><td>LMController・LMDataAcceptor・LMDataStatistics、実測→DB確認<span class="en">Configure measurement, collection and statistics; verify live data into the DB</span></td><td class="hours">20–24</td><td class="timeline" colspan="6" aria-label="W2–W3"><div class="track"><div class="bar amber" style="--start:2;--span:2" title="W2–W3: Live measurement integration"></div></div></td></tr>
+          <tr data-min="14" data-max="18"><td class="number">04</td><th scope="row">Web・MSTY設定<span class="en">Web &amp; site configuration</span></th><td>cRadius配置、DB接続・パス・認証、管理図・元ファイル確認<span class="en">Deploy cRadius; verify DB targets, paths, authentication, charts and raw files</span></td><td class="hours">14–18</td><td class="timeline" colspan="6" aria-label="W2–W3"><div class="track"><div class="bar" style="--start:2;--span:2" title="W2–W3: Web and site configuration"></div></div></td></tr>
+          <tr data-min="14" data-max="18"><td class="number">05</td><th scope="row">日常点検・関連バッチ<span class="en">Daily checks &amp; batch jobs</span></th><td>点検取込、LMMasterImport・LMMastarCVUpdate・LMDataMaint、定期実行<span class="en">Verify daily-check ingestion, master import, auto-update, maintenance and scheduling</span></td><td class="hours">14–18</td><td class="timeline" colspan="6" aria-label="W3–W4"><div class="track"><div class="bar" style="--start:3;--span:2" title="W3–W4: Daily checks and batch workflows"></div></div></td></tr>
+          <tr data-min="24" data-max="30"><td class="number">06</td><th scope="row">総合試験・修正・再試験<span class="en">Integrated testing &amp; fixes</span></th><td>実測・点検・DB・画面の一致、異常・再実行、バックアップ／復旧確認<span class="en">Validate end-to-end consistency, failures, retries and backup/recovery</span></td><td class="hours">24–30</td><td class="timeline" colspan="6" aria-label="W4–W5"><div class="track"><div class="bar green" style="--start:4;--span:2" title="W4–W5: Integrated testing and correction"></div></div></td></tr>
+          <tr data-min="8" data-max="10"><td class="number">07</td><th scope="row">手順書・教育・受入<span class="en">Documentation &amp; handover</span></th><td>設定記録、運用・復旧手順、担当者教育、受入確認<span class="en">Record configuration, operating/recovery procedures, training and acceptance</span></td><td class="hours">8–10</td><td class="timeline" colspan="6" aria-label="W5–W6"><div class="track"><div class="bar green" style="--start:5;--span:2" title="W5–W6: Documentation, training and acceptance"></div></div></td></tr>
+          <tr data-min="16" data-max="20"><td class="number">08</td><th scope="row">予備工数<span class="en">Contingency allowance</span></th><td>軽微な互換性・設定問題の調査、追加確認・調整<span class="en">Allowance for minor compatibility/configuration issues and additional verification</span></td><td class="hours">16–20</td><td class="timeline" colspan="6" aria-label="W1–W6, as needed"><div class="track"><div class="bar reserve" style="--start:1;--span:6" title="W1–W6: Contingency, used only as needed"></div></div></td></tr>
+        </tbody>
+        <tfoot><tr><th colspan="3" scope="row">総工数 / TOTAL EFFORT</th><td class="hours" id="table-total">120–150</td><td colspan="6" class="total-note">基本作業 104–130 h ＋ 予備 16–20 h<span class="en">Base work 104–130 h + contingency 16–20 h</span></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="legend" aria-label="Gantt legend"><span><i class="swatch"></i>構築・設定 / Setup</span><span><i class="swatch amber"></i>実機連携 / Live integration</span><span><i class="swatch green"></i>試験・引継ぎ / Testing &amp; handover</span><span><i class="swatch reserve"></i>予備枠 / Contingency</span></div>
+
+    <section class="notes" aria-label="Estimate assumptions">
+      <div><h2>見積の前提<span class="en">Estimate assumptions</span></h2><p>既存プログラムを流用し、大規模改修・新規開発は行わない。必要な実行ファイル、設定、アクセス権、現地担当者・実機試験枠が確保できること。<span class="en">Reuse existing programs without major changes or new development. Packages, configuration, access, local support and live-test windows must be available.</span></p><p>現地担当者の作業工数、調達・移動・待機時間、JTY–MSTY間の同期開発は含まない。<span class="en">Excludes local staff effort, procurement, travel, waiting time and cross-site synchronization development.</span></p></div>
+      <div><h2>工数と期間の区別<span class="en">Effort versus elapsed duration</span></h2><p>120–150時間は実作業の合計。6週間は実機調整・継続評価を含む期間案であり、毎日8時間の専任作業を意味しない。ガントの帯は実施時期で、時間配分・稼働率を表さない。<span class="en">120–150 h is total hands-on effort. Six weeks includes live-test coordination and repeated evaluation, not full-time allocation. Gantt bars show timing, not hours or utilization.</span></p><p>受入基準：実測・点検の元記録、DB、画面が一致し、定期処理と復旧手順を確認できること。<span class="en">Acceptance: source records, DB and screens agree; scheduled workflows and recovery procedures are verified.</span></p></div>
+    </section>
+    <aside class="warning">概算・未確定：Windows Server 2025での互換性、日常点検の取込経路、マスタ供給元は着手時に確認。大きな改修や未解決の依存関係が判明した場合、150時間を上限とせず工数・日程を再見積します。<span class="en">Preliminary, not a commitment: confirm Windows Server 2025 compatibility, daily-check ingestion and master sources at readiness review. Major changes or unresolved dependencies require re-estimation; 150 h is not a fixed cap.</span></aside>
+    <footer><span>Planning basis: MSTY rollout scope / 2026-10-09</span><span>Proposal · 120–150 person-hours · 6-week calendar window</span></footer>
+  </main>
+</body>
+</html>
